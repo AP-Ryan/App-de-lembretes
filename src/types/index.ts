@@ -1,0 +1,45 @@
+// Define um único horário de dose
+export interface Schedule {
+  id: string; // UUID ou string aleatória
+  time: string; // Formato "HH:mm"
+  notificationId?: string | null; // ID da notificação agendada
+}
+
+// Define a estrutura principal do medicamento (como será salvo no DB)
+export interface Medication {
+  id: number; // ID do banco de dados (SQLite)
+  name: string;
+  dosage: number;
+  unit: string;
+  frequency: string;
+  schedules: Schedule[];
+  startDate: string; // ISO String (data)
+  endDate?: string | null; // Opcional
+}
+// Define um registro do histórico
+export interface HistoryLog {
+  id: number;
+  medicationId: number;
+  medicationName: string;
+  takenAt: string; // Timestamp ISO de quando foi marcado
+  scheduledTime: string; // Horário que deveria ter tomado (ex: "10:00")
+}
+// Define a estrutura de um contato de emergência
+export interface UserContact {
+  id: string;
+  name: string;
+  phone: string; // Telefone do próprio usuário
+  emergencyContactPhone: string; // Telefone do contato
+}
+// Para a lista da tela "Hoje"
+export interface TodaySchedule {
+  id: number; // ID do remédio
+  scheduleId: string; // ID do horário
+  name: string;
+  dosage: number;
+  unit: string;
+  frequency: string;
+  scheduleTime: string; // "HH:mm"
+  taken: boolean;
+  takenAt?: string; // "HH:mm" de quando tomou
+}

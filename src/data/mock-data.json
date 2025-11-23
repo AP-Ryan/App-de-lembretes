@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "name": "Paracetamol",
+    "dosage": 1,
+    "unit": "Comprimidos",
+    "frequency": "2x ao dia",
+    "schedules": [
+      { "id": "s1-1", "time": "10:00" },
+      { "id": "s1-2", "time": "22:00" }
+    ],
+    "startDate": "2025-01-01T00:00:00.000Z",
+    "endDate": null
+  },
+  {
+    "id": 2,
+    "name": "Losartana",
+    "dosage": 1,
+    "unit": "Pílula",
+    "frequency": "1x ao dia",
+    "schedules": [
+      { "id": "s3-1", "time": "08:00" }
+    ],
+    "startDate": "2025-01-01T00:00:00.000Z",
+    "endDate": null
+  },
+  {
+    "id": 3,
+    "name": "Omeprazol",
+    "dosage": 1,
+    "unit": "Pílula",
+    "frequency": "1x ao dia",
+    "schedules": [
+      { "id": "s7-1", "time": "07:30" }
+    ],
+    "startDate": "2025-05-01T00:00:00.000Z",
+    "endDate": null
+  },
+  {
+    "id": 4,
+    "name": "Ibuprofeno",
+    "dosage": 1,
+    "unit": "Comprimidos",
+    "frequency": "3x ao dia",
+    "schedules": [
+      { "id": "s8-1", "time": "08:00" },
+      { "id": "s8-2", "time": "16:00" },
+      { "id": "s8-3", "time": "00:00" }
+    ],
+    "startDate": "2025-11-10T00:00:00.000Z",
+    "endDate": "2025-11-15T00:00:00.000Z"
+  },
+  {
+    "id": 5,
+    "name": "Vitamina D",
+    "dosage": 1,
+    "unit": "Gotas",
+    "frequency": "1x ao dia",
+    "schedules": [
+      { "id": "s9-1", "time": "09:00" }
+    ],
+    "startDate": "2025-10-01T00:00:00.000Z",
+    "endDate": null
+  }
+]

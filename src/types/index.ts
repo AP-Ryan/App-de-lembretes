@@ -31,9 +31,25 @@ export interface MedicationPost {
   data_inicio: string; // ISO String (data)
   data_termino?: string | null; // Opcional
 }
+// Define a estrutura principal para modificar um medicamento (como será salvo no DB)
+export interface MedicationUpdate {
+  usuario_id: number; // ID do banco de dados (SQLite)
+  id: number; // ID do banco de dados (SQLite)
+  nome: string;
+  descricao: string;
+  laboratorio: string;
+  estoque: number;
+  quantidade_por_dose: number;
+  unidade: string;
+  //frequency: string;
+  horarios: Schedule[];
+  data_inicio: string; // ISO String (data)
+  data_termino?: string | null; // Opcional
+}
 // Define um registro do histórico
 export interface HistoryLog {
-  id: number;
+  id: string;
+  name: string,
   medicationId: number;
   medicationName: string;
   takenAt: string; // Timestamp ISO de quando foi marcado

@@ -19,13 +19,14 @@ const groupHistory = (history: HistoryLog[], meds: Medication[]) => {
 export default function HistoricoScreen() {
   const { history, allMeds } = useContext(MedicationContext);
   const sections = groupHistory(history, allMeds);
+  console.log('sections',sections)
 
   return (
     <View style={styles.container}>
 
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.id}
         renderSectionHeader={({ section: { title, details } }) => (
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{title}</Text>

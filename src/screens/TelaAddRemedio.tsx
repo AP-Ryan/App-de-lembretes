@@ -5,7 +5,7 @@ import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextIn
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MedicationContext } from '../contexts/MedicationContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { Medication } from '../types';
+import { MedicationPost } from '../types';
 
 type AddMedScreenRouteProp = RouteProp<RootStackParamList, 'AddMed'>;
 
@@ -19,6 +19,7 @@ export default function AddMedScreen() {
 
   // States do formulário
   const [nome, setNome] = useState('');
+  const [idUser, setIdUser] = useState('3');
   const [dosagem, setDosagem] = useState('');
   const [unidade, setUnidade] = useState('Comprimidos');
   const [frequencia, setFrequencia] = useState('1'); 
@@ -115,21 +116,25 @@ export default function AddMedScreen() {
       Alert.alert("Erro", "Preencha pelo menos Nome, Dosagem e um Horário.");
       return;
     }
-    const schedulesParaSalvar = horarios.map(time => ({
-      id: Math.random().toString(),
+    const schedulesParaSalvar = horarios.map((time, index) => ({
+      id: (index + 1).toString(), // começa em 1
       time: time
     }));
-    const medData: Omit<Medication, 'id'> = {
-      name: nome,
-      dosage: parseFloat(dosagem) || 0,
-      unit: unidade as any,
-      frequency: `${frequencia}x ao dia`, 
-      schedules: schedulesParaSalvar,
-      startDate: dataInicio.toISOString(),
-      endDate: dataFim ? dataFim.toISOString() : null,
+    const medData: Omit<MedicationPost, 'id'> = {
+      usuario_id: parseInt(idUser),
+      nome: nome,
+      descricao: '',
+      laboratorio: '',
+      quantidade_por_dose: parseFloat(dosagem) || 0,
+      unidade: unidade as any,
+      estoque: 100,
+      //frequency: `${frequencia}x ao dia`, 
+      horarios: schedulesParaSalvar,
+      data_inicio: dataInicio.toISOString().split("T")[0],
+      data_termino: dataFim ? dataFim.toISOString().split("T")[0] : null,
     };
     if (isEditing) {
-      editMed({ ...medData, id: medId });
+     // editMed({ ...medData, id: medId });
     } else {
       addMed(medData);
     }
@@ -227,6 +232,8 @@ export default function AddMedScreen() {
         onPress={handleSubmit}
         accessibilityLabel={isEditing ? 'Salvar Alterações' : 'Adicionar Remédio'}
       >
+        <TextInput style={styles.invisibleInputs} value={idUser} onChangeText={setIdUser} placeholder="Ex: Paracetamol" />
+
         {isEditing ? (
             // Se estiver editando, mostre outra variação do botão
               <View style={styles.viewButton}>
@@ -272,6 +279,19 @@ const styles = StyleSheet.create({
   },
   input: {
     fontFamily: 'Urbanist-Regular',
+    fontSize: 18,
+    borderWidth: 1,
+    borderColor: '#aaa',
+    backgroundColor: '#f5f5f5',
+    padding: 12,
+    marginTop: 8,
+    marginHorizontal: 16,
+    borderRadius: 8,
+    minHeight: 48,
+  },
+  invisibleInputs: {
+    fontFamily: 'Urbanist-Regular',
+    display:  'none',
     fontSize: 18,
     borderWidth: 1,
     borderColor: '#aaa',

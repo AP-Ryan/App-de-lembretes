@@ -19,7 +19,7 @@ export default function HojeScreen() {
   const proximoRemedio = getNextMedication();
 
   // Função chamada ao marcar como tomado
-  const handleMarkAsTaken = (medId: number, scheduleId: string, medName: string) => {
+  const handleMarkAsTaken = (medId: number, scheduleId: string, medName: string, item:any) => {
     Alert.alert(
       "Confirmar",
       `Você tomou ${medName}?`,
@@ -28,7 +28,9 @@ export default function HojeScreen() {
         { 
           text: "Sim, tomei", 
           onPress: () => {
-            markAsTaken(medId, scheduleId); 
+          //alert(JSON.stringify(item ))
+
+          markAsTaken(medId, scheduleId); 
           }
         }
       ],
@@ -47,7 +49,7 @@ const renderItem = ({ item }: { item: TodaySchedule }) => (
       ) : (
         <Pressable 
           style={[styles.button, styles.buttonMark]}
-          onPress={() => handleMarkAsTaken(item.id, item.scheduleId, item.name)}
+          onPress={() => handleMarkAsTaken(item.id, item.horario_id, item.name, item)}
           accessibilityLabel={`Marcar ${item.name} como tomado`}
           accessibilityHint="Pressione para confirmar que tomou este remédio"
         >

@@ -1,4 +1,4 @@
-import { Medication, TodaySchedule } from '../types';
+import { HistoryLog, Medication, TodaySchedule } from '../types';
 
 /**
  * Retorna o dia de hoje no formato 'YYYY-MM-DD'
@@ -45,6 +45,25 @@ export const getUserMeds = async (): Promise<Medication[]> => {
     console.log(e)
   }
   return todaySchedules.response
+}
+/**
+ * Lógica principal para montar a lista da tela "Hoje"
+ */
+export const getAllHistory = async (): Promise<HistoryLog[]> => {
+  //const todaySchedules: TodaySchedule[] = [];
+  let history
+  //const todayStr = getTodayDateString();
+  try {
+    const response = await fetch(`http://192.168.0.115:3000/historicos/buscarPorUsuario/3`, {
+      method: "GET",
+      cache: "no-store"
+    });
+    history = await response.json()
+
+  } catch (e) {
+    console.log(e)
+  }
+  return history.response
 }
 /**
  * Lógica principal para montar a lista da tela "Hoje"

@@ -134,7 +134,7 @@ export default function AddMedScreen() {
       data_termino: dataFim ? dataFim.toISOString().split("T")[0] : null,
     };
     if (isEditing) {
-     // editMed({ ...medData, id: medId });
+     editMed({ ...medData, id: medId });
     } else {
       addMed(medData);
     }

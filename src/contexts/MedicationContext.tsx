@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState } from 'react';
-import { addHistoryLog, HistoryLog, Medication, MedicationPost, TodaySchedule } from '../types';
-import { getTodaySchedules, getUserMeds } from '../utils/DateUtils';
+import { addHistoryLog, HistoryLog, Medication, MedicationPost, MedicationUpdate, TodaySchedule } from '../types';
+import { getAllHistory, getTodaySchedules, getUserMeds } from '../utils/DateUtils';
 
 // Importa os dados estáticos
 
@@ -10,7 +10,7 @@ interface MedicationContextData {
   todayMeds: TodaySchedule[];
   isLoading: boolean;
   addMed: (med: Omit<MedicationPost, 'id'>) => Promise<void>;
-  editMed: (med: Medication) => Promise<void>;
+  editMed: (med: MedicationUpdate) => Promise<void>;
   deleteMed: (id: number) => Promise<void>;
   markAsTaken: (medId: number, scheduleId: string) => Promise<void>;
   getMedById: (id: number) => Medication | undefined;
@@ -57,6 +57,21 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return () => { isMounted = false; };
   }, [allMeds]); // executa só quando allMeds mudar
 
+  useEffect(() => {
+    if (allMeds.length === 0) return;
+    let isMounted = true;
+
+    const loadHistory = async () => {
+      const result = await getAllHistory();
+      console.log('historico', result);
+      if (isMounted) setHistory(result);
+    };
+
+    loadHistory();
+
+    return () => { isMounted = false; };
+  }, [allMeds.length]);
+
 
 
   // Adiciona um remédio (apenas no estado local)
@@ -64,7 +79,7 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     console.log("Adicionando (simulado):", medData.nome);
     const newId = Math.floor(Math.random() * 10000); // Gera um ID
     const newMed = { ...medData, id: newId };
-    
+
     console.log(newMed, typeof (newMed));
     const response = await fetch(`http://192.168.0.115:3000/remedios/inserir`, {
       method: "POST",
@@ -77,35 +92,43 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const responseJson = await response.json();
 
     const newMedAtt: Medication = {
-        id: responseJson.data.id, // ID do banco de dados (SQLite)
-        name: newMed.nome,
-        dosage: newMed.quantidade_por_dose,
-        unit: newMed.unidade,
-        frequency: '1',
-        schedules: newMed.horarios,
-        startDate: newMed.data_inicio, // ISO String (data)
-        endDate: newMed.data_termino // Opcional
+      id: responseJson.data.id, // ID do banco de dados (SQLite)
+      name: newMed.nome,
+      dosage: newMed.quantidade_por_dose,
+      unit: newMed.unidade,
+      frequency: '1',
+      schedules: newMed.horarios,
+      startDate: newMed.data_inicio, // ISO String (data)
+      endDate: newMed.data_termino // Opcional
     }
 
     setAllMeds(prev => [...prev, newMedAtt]);
   };
 
   // Edita um remédio (apenas no estado local)
-  const editMed = async (med: Medication) => {
-    console.log("Editando (simulado):", med.name);
-    setAllMeds(prev => prev.map(m => m.id === med.id ? med : m));
+  const editMed = async (med: MedicationUpdate) => {
+    const response = await fetch(`http://192.168.0.115:3000/remedios/atualizar`, {
+      method: "PUT",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(med)
+    });
+    /*     console.log("Editando (simulado):", med.nome);
+        setAllMeds(prev => prev.map(m => m.id === med.id ? med : m)); */
   };
 
   // Deleta um remédio (apenas no estado local)
   const deleteMed = async (id: number) => {
     console.log("Deletando (simulado):", id);
-      const response = await fetch(`http://192.168.0.115:3000/remedios/deletar`, {
+    const response = await fetch(`http://192.168.0.115:3000/remedios/deletar`, {
       method: "DELETE",
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({"id":id})
+      body: JSON.stringify({ "id": id })
     });
     setAllMeds(prev => prev.filter(m => m.id !== id));
     // Também remove do histórico local para não dar erro
@@ -134,10 +157,10 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
  * @returns {void} Não retorna nada. Apenas atualiza o histórico.
  */
   const markAsTaken = async (medId: number, scheduleId: string) => {
-    
+
     const med = allMeds.find(m => m.id === medId);
     const schedule = med?.schedules.find(s => s.id === scheduleId);
-    alert(JSON.stringify (allMeds))
+    alert(JSON.stringify(allMeds))
     if (!med || !schedule) return;
 
     const log: Omit<addHistoryLog, 'id'> = {
@@ -145,7 +168,7 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       id_historico: parseInt(scheduleId),
       quantidade_usada: 1
     };
-    
+
     const response = await fetch(`http://192.168.0.115:3000/historicos/inserir`, {
       method: "POST",
       cache: "no-store",
@@ -162,7 +185,6 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const getMedById = (id: number) => allMeds.find(m => m.id === id);
 
   const getNextMedication = () => {
-    console.log('todayMeds', todayMeds)
     return todayMeds.find(med => !med.taken); // Retorna o primeiro não tomado
   };
 
